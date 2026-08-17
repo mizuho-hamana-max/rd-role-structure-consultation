@@ -1,0 +1,443 @@
+<title>社長相談メモ　役割整理とチーム運営について</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ground:      #F5F6F8;
+  --surface:     #FFFFFF;
+  --text:        #1D2430;
+  --muted:       #6B7684;
+  --accent:      #2E5C8A;
+  --accent-pale: #E8EFF6;
+  --navy:        #1B2B3E;
+  --navy-mid:    #2C4258;
+  --border:      #DCE1E8;
+  --warn:        #B45309;
+  --warn-pale:   #FEF3E2;
+  --done:        #2E7D5B;
+  --done-pale:   #E9F5EF;
+  --r:           6px;
+  --shadow:      0 1px 3px rgba(29,36,48,.06), 0 4px 12px rgba(29,36,48,.04);
+  --font:        "Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo",sans-serif;
+}
+
+html { background: var(--ground); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.75; }
+
+/* ── TOOLBAR ─────────────────────────────────── */
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(245,246,248,.94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .45rem 1.25rem; gap: .75rem;
+}
+.bar-title { font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: .05em; }
+.bar-right { display: flex; align-items: center; gap: .5rem; }
+.status { font-size: .68rem; color: var(--accent); min-width: 90px; text-align: right; }
+.btn {
+  font-family: var(--font); font-size: .72rem; font-weight: 600;
+  padding: .28rem .85rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  transition: background .12s, border-color .12s; line-height: 1.4;
+}
+.btn:hover { background: var(--accent-pale); border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-dark { background: var(--navy); color: #F2F5F8; border-color: var(--navy); }
+.btn-dark:hover { background: var(--navy-mid); }
+
+/* ── LAYOUT ──────────────────────────────────── */
+.doc { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.25rem 4rem; }
+
+/* ── HERO ────────────────────────────────────── */
+.hero {
+  background: var(--navy); border-radius: var(--r);
+  padding: 2.5rem 2.25rem 2.25rem; margin-bottom: 1.75rem;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, #8FB7DA 45%, var(--accent) 100%);
+}
+.hero-meta { font-size: .7rem; color: rgba(242,245,248,.5); letter-spacing: .06em; margin-bottom: .875rem; }
+.hero h1 { font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 700; color: #F2F5F8; line-height: 1.45; margin-bottom: 1.25rem; }
+.hero-thesis {
+  font-size: .875rem; color: rgba(242,245,248,.82);
+  border-left: 2px solid var(--accent); padding-left: 1rem; line-height: 1.72;
+}
+
+/* ── AGENDA CHIPS ─────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.75rem; }
+.chip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: .3rem .875rem;
+  font-size: .75rem; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: .375rem;
+  box-shadow: var(--shadow);
+}
+.chip-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .65rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* ── BACKGROUND NOTE BOX ──────────────────────── */
+.bg-box {
+  background: var(--warn-pale); border: 1px solid #F3D9AE; border-left: 4px solid var(--warn);
+  border-radius: 0 var(--r) var(--r) 0; padding: .875rem 1.125rem; margin-bottom: 1.75rem;
+  font-size: .85rem; line-height: 1.75;
+}
+.bg-box .lbl { font-size: .67rem; font-weight: 700; letter-spacing: .04em; color: var(--warn); margin-bottom: .35rem; }
+
+p.edit-hint { font-size: .67rem; color: var(--muted); text-align: right; margin-bottom: .375rem; opacity: .7; }
+
+/* ── SECTION ─────────────────────────────────── */
+.sec { margin-bottom: 2rem; }
+.sec-hd {
+  display: flex; align-items: center; gap: .875rem;
+  background: var(--accent-pale);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: .875rem 1.25rem; margin-bottom: 1rem;
+}
+.sec-num { font-size: 1.5rem; font-weight: 800; color: var(--accent); line-height: 1; flex-shrink: 0; letter-spacing: -.02em; }
+.sec-info { display: flex; flex-direction: column; gap: .1rem; }
+.sec-title { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+.sec-sub { font-size: .72rem; color: var(--muted); }
+
+/* ── DIRECT CONTENT ───────────────────────────── */
+.sec-body {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); box-shadow: var(--shadow);
+  padding: 1.125rem 1.25rem; font-size: .875rem; line-height: 1.75;
+}
+.sec-body p + p { margin-top: .5rem; }
+.sec-body ul { padding-left: 1.25rem; margin-top: .375rem; }
+.sec-body li { margin-bottom: .3rem; }
+.sec-body .note { font-size: .8rem; color: var(--muted); margin-top: .625rem; padding-top: .625rem; border-top: 1px dashed var(--border); }
+
+/* ── ROLE TABLE ───────────────────────────────── */
+.tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; overflow-x: auto; box-shadow: var(--shadow); margin-bottom: .75rem; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th { text-align: left; padding: .55rem .875rem; background: var(--ground); font-size: .67rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+td { padding: .65rem .875rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--accent-pale); }
+.tag-role { display: inline-block; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 20px; margin: .1rem .2rem .1rem 0; white-space: nowrap; }
+.r-plan { background: #FCEEE0; color: #B45309; border: 1px solid #F3D9AE; }
+.r-rd   { background: var(--done-pale); color: var(--done); border: 1px solid #B7DFC9; }
+.r-kan  { background: var(--accent-pale); color: var(--accent); border: 1px solid #BCD3E8; }
+
+/* ── EXAMPLE CARDS ───────────────────────────── */
+.cards { display: flex; flex-direction: column; gap: .75rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.card-head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1.125rem; border-bottom: 1px solid var(--border); }
+.card-idx { font-size: .62rem; font-weight: 700; color: var(--accent); letter-spacing: .06em; flex-shrink: 0; white-space: nowrap; }
+.card-ttl { font-size: .9rem; font-weight: 700; color: var(--text); line-height: 1.4; flex: 1; }
+.card-body { padding: .75rem 1.125rem .875rem; font-size: .85rem; line-height: 1.75; color: var(--muted); }
+
+/* ── REFERENCE / COLLAPSIBLE ──────────────────── */
+details.ref { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: .875rem; }
+details.ref > summary { cursor: pointer; list-style: none; padding: .875rem 1.125rem; font-size: .82rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .5rem; }
+details.ref > summary::-webkit-details-marker { display: none; }
+details.ref > summary::before { content: '▸'; color: var(--accent); font-size: .7rem; transition: transform .15s; flex-shrink: 0; }
+details.ref[open] > summary::before { transform: rotate(90deg); }
+details.ref .ref-body { padding: 0 1.125rem 1.125rem; font-size: .82rem; line-height: 1.85; color: var(--muted); border-top: 1px solid var(--border); margin-top: 0; }
+details.ref .ref-body p { padding-top: .875rem; white-space: pre-wrap; }
+.resolved-tag {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: var(--done-pale); color: var(--done); border: 1px solid #B7DFC9;
+  font-size: .68rem; font-weight: 700; padding: .15rem .6rem; border-radius: 20px; margin-bottom: .75rem;
+}
+
+/* ── EDIT STATES ─────────────────────────────── */
+[contenteditable="true"] { outline: none; border-radius: 2px; }
+[contenteditable="true"]:hover { background: rgba(46,92,138,.06); }
+[contenteditable="true"]:focus { background: rgba(46,92,138,.1); box-shadow: 0 0 0 2px rgba(46,92,138,.25); }
+.hero [contenteditable="true"]:hover { background: rgba(255,255,255,.07); }
+.hero [contenteditable="true"]:focus { background: rgba(255,255,255,.12); box-shadow: 0 0 0 2px rgba(143,183,218,.4); }
+.bg-box [contenteditable="true"]:hover { background: rgba(180,83,9,.08); }
+
+/* ── FOOTER ──────────────────────────────────── */
+.doc-ft { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media (max-width: 520px) {
+  .sec-body { padding: .875rem 1rem; }
+}
+@media print {
+  .bar { display: none; }
+  .doc { padding-top: 1rem; }
+  .hero, .sec-hd, .bg-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  details.ref { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<!-- ── TOOLBAR ─────────────────────────────────────── -->
+<div class="bar" role="toolbar" aria-label="ドキュメント操作">
+  <span class="bar-title">社長相談メモ — 編集モード</span>
+  <div class="bar-right">
+    <span class="status" id="js-status" aria-live="polite"></span>
+    <button class="btn btn-dark" onclick="saveHTML()">保存</button>
+    <button class="btn" onclick="downloadHTML()">↓ ダウンロード</button>
+  </div>
+</div>
+
+<main class="doc" role="main">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-meta" contenteditable="true" data-id="hero-meta">2026年8月17日　作成：浜名みず穗（R&D）</div>
+    <h1 contenteditable="true" data-id="hero-title">社長相談メモ<br>進め方・役割整理について</h1>
+    <div class="hero-thesis" contenteditable="true" data-id="hero-thesis">
+      仕事の依頼のされ方・チーム内の役割分担について、社長に相談したいことをまとめました。あわせて、8/12にいただいたコメントを受けた今後の進め方についても、この方向性・伝え方で良いか率直に相談したいです。
+    </div>
+  </header>
+
+  <!-- AGENDA -->
+  <div class="chips" role="list" aria-label="相談したいこと">
+    <div class="chip" role="listitem"><span class="chip-num">1</span>役割整理</div>
+    <div class="chip" role="listitem"><span class="chip-num">2</span>困っていること</div>
+    <div class="chip" role="listitem"><span class="chip-num">3</span>相談できる場</div>
+    <div class="chip" role="listitem"><span class="chip-num">4</span>進め方の相談</div>
+  </div>
+
+  <!-- BACKGROUND -->
+  <div class="bg-box">
+    <div class="lbl">相談の経緯</div>
+    <div contenteditable="true" data-id="bg-note">
+      本来は8月7日（金）に相談する予定でしたが、その日はミーティング自体がなかったことと、個別面談が設定されたこともあり、相談できないままになっていました。改めてお時間をいただき、下記についてご相談させてください。
+    </div>
+  </div>
+
+  <p class="edit-hint">各項目はクリックして直接編集できます</p>
+
+  <!-- 01 役割整理：背景 -->
+  <section class="sec" aria-labelledby="s1-hd">
+    <div class="sec-hd" id="s1-hd">
+      <span class="sec-num">01</span>
+      <div class="sec-info">
+        <span class="sec-title">役割整理をしたい</span>
+        <span class="sec-sub">仕事の依頼のされ方が難しくなっていると感じている</span>
+      </div>
+    </div>
+    <div class="sec-body" contenteditable="true" data-id="s1-body">
+      <p>以前は、全商品開発の依頼がけいたさんに来て、そこから旗振りをしてもらえていました。今は窓口がプランニング・BehindX・R&Dに分かれており、案件ごとに「誰に何を依頼すればいいか」「自分がどこまで担当すべきか」がわかりにくくなっていると感じています。</p>
+      <p>そのため、まずは業務内容ごとの役割分担を整理したいです。</p>
+    </div>
+  </section>
+
+  <!-- 02 役割分担たたき台 -->
+  <section class="sec" aria-labelledby="s2-hd">
+    <div class="sec-hd" id="s2-hd">
+      <span class="sec-num">02</span>
+      <div class="sec-info">
+        <span class="sec-title">役割分担のたたき台</span>
+        <span class="sec-sub">この認識で合っているか確認したい</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table aria-label="業務内容ごとの担当チーム">
+        <thead>
+          <tr><th>業務内容</th><th>担当</th></tr>
+        </thead>
+        <tbody contenteditable="true" data-id="role-table">
+          <tr><td>進行管理</td><td><span class="tag-role r-plan">プランニング</span>または<span class="tag-role r-plan">BehindX</span></td></tr>
+          <tr><td>企画</td><td><span class="tag-role r-plan">プランニング</span>または<span class="tag-role r-plan">BehindX</span>、<span class="tag-role r-rd">R&D</span></td></tr>
+          <tr><td>商品開発</td><td><span class="tag-role r-rd">R&D</span></td></tr>
+          <tr><td>製造条件・価格交渉</td><td><span class="tag-role r-plan">プランニング</span></td></tr>
+          <tr><td>パッケージ</td><td><span class="tag-role r-plan">クリエイティブ（プランニング）</span></td></tr>
+          <tr><td>検査入れ関連・官能評価</td><td><span class="tag-role r-rd">R&D</span>、<span class="tag-role r-kan">品管</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-body" contenteditable="true" data-id="s2-note">
+      <p class="note">※ 商品によっては、プランニングしかいない・R&Dしかいない、というケースもあります。TWOとして販売する商品については、上記の担当を明確にした上で進めていきたいです。</p>
+    </div>
+  </section>
+
+  <!-- 03 困っていること -->
+  <section class="sec" aria-labelledby="s3-hd">
+    <div class="sec-hd" id="s3-hd">
+      <span class="sec-num">03</span>
+      <div class="sec-info">
+        <span class="sec-title">困っていること</span>
+        <span class="sec-sub">プランニングとの役割整理・進め方</span>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card-head"><span class="card-idx">具体例①</span><div class="card-ttl" contenteditable="true" data-id="ex1-ttl">再健会さん</div></div>
+        <div class="card-body" contenteditable="true" data-id="ex1-body">（当日、具体的にどこで役割の重複・抜け漏れが起きたかを補足）</div>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="card-idx">具体例②</span><div class="card-ttl" contenteditable="true" data-id="ex2-ttl">inoon</div></div>
+        <div class="card-body" contenteditable="true" data-id="ex2-body">（当日、具体的にどこで役割の重複・抜け漏れが起きたかを補足）</div>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="card-idx">具体例③</span><div class="card-ttl" contenteditable="true" data-id="ex3-ttl">snack</div></div>
+        <div class="card-body" contenteditable="true" data-id="ex3-body">（当日、具体的にどこで役割の重複・抜け漏れが起きたかを補足）</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 相談できる場 -->
+  <section class="sec" aria-labelledby="s4-hd">
+    <div class="sec-hd" id="s4-hd">
+      <span class="sec-num">04</span>
+      <div class="sec-info">
+        <span class="sec-title">定期的に相談できる場が欲しい</span>
+        <span class="sec-sub">今は相談する場所自体がない</span>
+      </div>
+    </div>
+    <div class="sec-body" contenteditable="true" data-id="s4-body">
+      <p>上記のような困りごとを相談できる場所が、今はありません。定例にはプランニングチームも同席しているため、その場では話しにくいという事情もあります。</p>
+      <p>チーム内のマネージャー定例のような、定期的に相談できる時間をいただけないでしょうか。</p>
+    </div>
+  </section>
+
+  <!-- 05 参考：8/12社長コメントを受けて -->
+  <section class="sec" aria-labelledby="s5-hd">
+    <div class="sec-hd" id="s5-hd">
+      <span class="sec-num">05</span>
+      <div class="sec-info">
+        <span class="sec-title">（参考）8/12社長コメントを受けた進め方の見直し</span>
+        <span class="sec-sub">この方向性・伝え方で良いか、あわせて相談したい</span>
+      </div>
+    </div>
+
+    <span class="resolved-tag" contenteditable="true" data-id="resolved-tag">✓ 確認済み・持ち込み不要</span>
+    <div class="sec-body" contenteditable="true" data-id="s5-resolved" style="margin-bottom:.875rem;">
+      <p>前回の定例で出た「能動的に」という言葉の意味について再確認したいと考えていましたが、社長コメントの音声を確認したところ、R&D内で自律的に動くことを指している、という理解に至りました。この点については解消済みのため、今回改めて確認する必要はありません。</p>
+    </div>
+
+    <div class="sec-body" contenteditable="true" data-id="s5-summary" style="margin-bottom:.875rem;">
+      <p><strong>社長コメントの核心（二本木さんの整理）：</strong></p>
+      <ul>
+        <li>目先の案件を100点取る（チームで自律的に管理する）</li>
+        <li>空いているリソースを能動的に使う</li>
+      </ul>
+      <p>現状は、ほぼ全案件に何らかのリスクがあり（品質・コスト・工場未確定など）、リソースはあるものの「能動的に動けている」状態とは言えません。社長からは「空いている＋動いていない＝不毛」「社長が管理しなくてもチームが自律的に動く状態を作ってほしい」という期待をいただいていると理解しています。</p>
+      <p><strong>これを受けて考えている具体案：</strong></p>
+      <ul>
+        <li>全案件に「次のマイルストーン＋期限」を明記する</li>
+        <li>アサインがない時間に何をするかを、チームとしてあらかじめ決めておく</li>
+        <li>チーム定例で「ボールが落ちそうな案件はないか」を確認する時間を設ける</li>
+        <li>月次報告の「スタックしていること」欄を、「次にいつ・誰が・何をすれば動くか」がわかる書き方に変える</li>
+      </ul>
+    </div>
+
+    <div class="sec-body" contenteditable="true" data-id="s5-honne">
+      <p><strong>相談したいこと：</strong>上記の進め方・報告の変え方で本当に良いのか、そもそもこの伝え方自体が適切なのか、正直まだ自信が持てていません。この場で率直にご意見をいただきたいです。</p>
+    </div>
+
+    <details class="ref">
+      <summary>参考：8/12社長コメント（全文）</summary>
+      <div class="ref-body" contenteditable="true" data-id="ref-comment">
+その状況の中でどういう風にR&D側から能動的にその領域を動かしていくか。まあ、領域がある種ない世界だから、自分たちから例えばペットフードとかもそうだけど「こういう風にやっていったらよりいいんじゃないか」みたいなことを、多分（自発的に）やっていかないといけないと思ってて。
+で、多分そのキャパシティがどうかみたいなのを、毎回俺から聞くのってやっぱりしんどいじゃない。しんどいっていうか、それってなんかあんまり不毛だと思ってて。そこはやっぱり、もし仮に手が空いているんだとしたら、そういう風に能動的に動いてほしいなと思ってて。
+他のチームとかは、やっぱりそういう状況（手が空いている状況）はあんまりないから、逆にそのパツパツの中でどうするかという中でみんなやってると思うので、そこがなんかアンフェアになってもちょっと変だと思うから、そこはそういう風にちょっとやってほしいなと思う。
+例えば、これもちょっと領域が曖昧なんだけど、今回「再見会」みたいな話とかもいくつか、結果的にうまくいくはずだったものがちょっとうまくいかなかったとかあるじゃない。ああいうところも、やっぱり「ボールが落ちそうなところ」とか「やばそうなところ」とか……まあグリコとかもそうなんだけど、やっぱり「結果を出す」というところにコミットした動き方を、もう少ししてほしいなと思ってて。
+そこはまあ、結果から見ると「もうしょうがないよね」みたいな話って、ファクトベースではそうなっちゃうんだけど、「もっとこうできたよね」みたいなことってやっぱり結構あると思うのね。でもそこを細かく管理するのは不毛だし、多分できないと思うから、そこはR&Dのチームの中でしっかりとやってほしいっていうのと、能動的にやってほしいなっていうところだね。
+ちょっとこの辺も、なんとなくタスクというか、この（進捗報告の）項目だけ見ると、今の空気感もちょっとわからないかなと思ってて。それぞれの時間軸とか、KPIみたいなものがどこまで設定されてるかみたいなのもちょっと気になってて。そこがないと、なんとなく結果論とか、ボトムアップで「やってこうになりました」という風になってきそうな空気感も少しあるから、そこはちょっとやり方を考えてほしいかな、というのは思う。まあ、もちろんそういう新しい（提案の）こともそうなんだけど、やっぱり「やるべきことは目先あるものを100点取る」という動きがまず大事だと思うのね。
+それが、さっき言ったようないくつか（の案件）の中でも「これってもう少しできたんじゃないの？」と思うのが結構あると思ってて。まずはそこをしっかりやりきるというのが一番だと思う。その中で、「よりこういう風にした方がいい」とか、チームとしても「こういうことをやったら会社にとってもプラス」みたいなところはあると思うんだけど、そこはちょっとバランスがあるかな。
+      </div>
+    </details>
+
+    <details class="ref">
+      <summary>参考：二本木さんメモ（全文）</summary>
+      <div class="ref-body" contenteditable="true" data-id="ref-ninomoto">
+社長コメントの核心は「目先の案件を100点取る（チームで自律的に管理する）」と「空いているリソースを能動的に使う」の2つ
+
+現状
+ほぼ全案件にリスクがある（品質・コスト・工場未確定）、リソースはある、でも「能動的に動けている」状態ではない
+社長の見え方「空いてる + 動いていない = 不毛」
+「空いているリソースをどこに向ければいいかが明確になっていない」という構造的な問題
+
+社長が期待する状態
+　→ チームの中で「今空いている、だからこれをやる」を自分たちで判断・実行する
+　→ 社長が聞かなくてもチームが回っている
+「社長が管理しなくてもチームが自律的に動く状態を作れ」
+
+具体的にやること
+① 全案件に「次のマイルストーン＋期限」を明記する
+② 何もアサインがなければ何をするかを、チームとして決めておく。
+③ チーム定例でのリスク確認？－ ボールが落ちそうな案件はないか←役割整理によってどこまで拾うのか変わる
+ただし、ここまでしたとしても今回のことが防げる気がしない
+
+前半：全案件の棚卸し（15分）
+　各案件について3点確認する：
+　－ ボールはどこにある？
+　－ 外部待ちなら、いつまでに来なければ自分からフォローするか？
+　－ リスクが上がっている案件はないか？
+
+後半：今週の動きを決める（15分）
+　－ 空いているリソースを何に使うか、名指しで決める
+　－ 次の火曜までに自分たちが動くアクションを決める
+　－ 「結果にコミット」している案件の進捗確認
+
+報告の改善案
+月次報告の場で伝える内容を変える
+「スタックしていること」欄を「次にいつ・誰が・何をすれば動くか」に変える。
+
+「工場試作中」⇒「工場試作中。○月にサンプル確認予定。現時点では順調」
+「先方判断待ち」⇒「○○社の回答待ち。8/19までに来なければこちらから連絡。その結果で継続/撤退を判断」
+      </div>
+    </details>
+  </section>
+
+  <footer class="doc-ft" role="contentinfo">
+    <span contenteditable="true" data-id="ft-left">R&D　浜名みず穗</span>
+    <span contenteditable="true" data-id="ft-right">社長相談用メモ — 2026年8月17日</span>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  function status(msg, ms) {
+    var el = document.getElementById('js-status');
+    if (!el) return;
+    el.textContent = msg;
+    if (ms) setTimeout(function () { el.textContent = ''; }, ms);
+  }
+
+  function buildHTML() {
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    html = html.replace(/ contenteditable="(true|false)"/g, '');
+    return html;
+  }
+
+  window.saveHTML = async function () {
+    var html = buildHTML();
+    try {
+      var fh = await window.showSaveFilePicker({
+        suggestedName: '社長相談_役割整理とチーム運営.html',
+        types: [{ description: 'HTMLファイル', accept: { 'text/html': ['.html'] } }]
+      });
+      var w = await fh.createWritable();
+      await w.write(html);
+      await w.close();
+      status('保存しました ✓', 2500);
+    } catch (e) {
+      if (e && e.name === 'AbortError') { return; }
+      // showSaveFilePicker が使えない/失敗した場合は必ずダウンロードにフォールバックする
+      downloadHTML();
+      status('この環境では上書き保存できないため、ダウンロードしました', 3500);
+    }
+  };
+
+  window.downloadHTML = function () {
+    var html = buildHTML();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '社長相談_役割整理とチーム運営.html';
+    a.click();
+  };
+})();
+</script>
